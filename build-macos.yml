@@ -1,0 +1,41 @@
+name: Build macOS app (py2app)
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  build-macos:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install py2app
+
+      - name: Build .app with py2app
+        run: |
+          python3 setup.py py2app
+
+      - name: Create zip of built app
+        run: |
+          ditto -c -k --keepParent dist/network_info.app network_info.app.zip
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: network_info-macos-app
+          path: network_info.app.zip
+          Add macOS build workflow
+
